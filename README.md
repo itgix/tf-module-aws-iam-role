@@ -20,6 +20,7 @@ Part of the [ITGix AWS Landing Zone](https://itgix.com/itgix-landing-zone/).
 | `role_name` | Name of the role | `string` | — | yes |
 | `iam_policies` | Map of IAM policies to create and attach | `map(object({name=string, policy=string}))` | — | yes |
 | `principals` | Trust relationship principals | `map(any)` | — | yes |
+| `conditions` | Conditions of the trust policy statement, keyed by condition operator. Omitted when empty | `map(map(any))` | `{}` | no |
 
 ## Outputs
 
@@ -54,4 +55,18 @@ module "iam_role" {
     }
   }
 }
+```
+
+Trusting a role that may not exist yet: IAM rejects a trust policy whose `Principal` is a role ARN that does not exist (`MalformedPolicyDocument: Invalid principal`). Trust the account root and limit it to the role with a condition instead:
+
+```hcl
+  principals = {
+    AWS = ["arn:aws:iam::111111111111:root"]
+  }
+
+  conditions = {
+    ArnEquals = {
+      "aws:PrincipalArn" = "arn:aws:iam::111111111111:role/my-pipeline-role"
+    }
+  }
 ```

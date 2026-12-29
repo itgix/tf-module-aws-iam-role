@@ -8,12 +8,17 @@ resource "aws_iam_role" "default" {
   assume_role_policy = jsonencode({
     Version = "2012-10-17"
     Statement = [
-      {
-        Action    = "sts:AssumeRole"
-        Effect    = "Allow"
-        Sid       = ""
-        Principal = var.principals
-      },
+      merge(
+        {
+          Action    = "sts:AssumeRole"
+          Effect    = "Allow"
+          Sid       = ""
+          Principal = var.principals
+        },
+        # Optional, e.g. trust an account root and limit it to one role with aws:PrincipalArn.
+        # Unlike a role ARN in Principal, a role in a condition does not have to exist yet.
+        length(var.conditions) > 0 ? { Condition = var.conditions } : {},
+      ),
     ]
   })
 

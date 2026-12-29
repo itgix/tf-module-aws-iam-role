@@ -19,3 +19,9 @@ variable "iam_policies" {
 variable "principals" {
   type = map(any)
 }
+
+variable "conditions" {
+  type        = map(map(any))
+  default     = {}
+  description = "Conditions of the trust policy statement, keyed by condition operator, e.g. { ArnEquals = { \"aws:PrincipalArn\" = \"arn:aws:iam::111111111111:role/name\" } }. Omitted when empty."
+}
